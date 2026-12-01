@@ -2009,7 +2009,7 @@ function normalize(src){
  if(typeof src.where==='string'&&realmName(src.where)) c.where=src.where;
  if(!c.zametki.length&&c.notes.trim()){c.zametki=c.notes.split(/\n+/).map(function(t){return t.trim()}).filter(Boolean).map(function(t){return {id:uid(),name:t,note:'',where:'',when:''}}); c.notes='';}
  if(Array.isArray(src.maps)) c.maps=src.maps.map(mapNorm).filter(Boolean);
- c.gram=Array.isArray(src.gram)?src.gram.filter(function(x){return x&&typeof x==='object'&&x.doc&&typeof x.doc==='object'}).slice(0,200).map(function(x){return {id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Грамота').slice(0,120),doc:x.doc,got:Number(x.got)||0}}):[];
+ c.gram=Array.isArray(src.gram)?src.gram.filter(function(x){return x&&typeof x==='object'&&x.doc&&typeof x.doc==='object'}).slice(0,200).map(function(x){return {id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Записка').slice(0,120),doc:x.doc,got:Number(x.got)||0}}):[];
  if(Array.isArray(src.stripped)) c.stripped=src.stripped.filter(function(x){return typeof x==='string'});
  if(src.lands&&typeof src.lands==='object') REALMS.forEach(function(r){if(typeof src.lands[r[0]]==='string')c.lands[r[0]]=src.lands[r[0]]});
  return c;
@@ -4932,7 +4932,7 @@ var DAR_K={
  foe:['Супостат','Супостаты','zapisi'],
  insp:['Вдохновение','Удаль','stati'],
  friend:['Знакомец','Знакомцы','zapisi'],
- doc:['Грамота','Грамоты','zapisi']
+ doc:['Записка','Записки','zapisi']
 };
 var DAR_IC={
  insp:'<path d="M12 22.5 C11 18 4.5 15 4.5 9.5 C4.5 5 8 2 12 1.5 C16 2 19.5 5 19.5 9.5 C19.5 15 13 18 12 22.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="8.5" rx="3" ry="4" fill="currentColor"/>',
@@ -4992,7 +4992,7 @@ function darSub(x){
  if(x.k==='foe') p.push(foe(x.c)[1]);
  if(x.k==='friend'){if(x.kt)p.push(x.kt); if(x.gd)p.push('Где: '+x.gd); if(x.fa)p.push(FATES[x.fa][0]); if(x.mo)p.push(MOODS[x.mo][0])}
  if(x.k==='know'){if(x.wh)p.push('Где: '+x.wh); if(x.wn)p.push(x.wn)}
- if(x.k==='doc'&&x.dc) p.push(DOC_K[x.dc.k]?DOC_K[x.dc.k][0]:'Грамота');
+ if(x.k==='doc'&&x.dc) p.push(DOC_K[x.dc.k]?DOC_K[x.dc.k][0]:'Записка');
  if(x.st) p.push('краденое');
  if(x.d) p.push(x.d);
  return p.join(' · ');
@@ -6066,7 +6066,7 @@ function storyNodeSheet(n){
  storySel=n.id; openSheet(h);
 }
 function storyAttPicker(){
- var g=gm(), groups=[['npc','Знакомцы',g.wiki.filter(function(w){return w.type==='npc'})],['beast','Бестиарий',g.beasts],['gift','Заготовки даров',g.gifts],['pack','Заготовки боёв',g.packs],['loc','Места',g.locs],['doc','Грамоты',g.docs||[]],['pin','Места на карте',zmPickList()]];
+ var g=gm(), groups=[['npc','Знакомцы',g.wiki.filter(function(w){return w.type==='npc'})],['beast','Бестиарий',g.beasts],['gift','Заготовки даров',g.gifts],['pack','Заготовки боёв',g.packs],['loc','Места',g.locs],['doc','Записки',g.docs||[]],['pin','Места на карте',zmPickList()]];
  var h='<h2>Привязать к узлу</h2><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input type="search" id="sa-q" placeholder="Искать" aria-label="Искать" autocomplete="off"></div><div class="stack" style="gap:12px" id="sa-list">';
  groups.forEach(function(gr){ if(!gr[2].length) return;
   h+='<div class="sa-grp"><p class="lbl" style="margin:0 0 6px">'+gr[1]+'</p><div class="list">'+gr[2].map(function(o){return '<button class="item sa-it" data-st="attPick" data-k="'+gr[0]+'" data-id="'+esc(o.id)+'" data-q="'+esc(String(o.name||o.title||o.t||'').toLowerCase())+'"><span class="dar-ico" aria-hidden="true">'+svg(ST_K[gr[0]][1])+'</span><span class="item-name">'+esc(o.name||o.title||'Без названия')+'</span></button>'}).join('')+'</div></div>'});
@@ -6478,7 +6478,7 @@ function mqNorm(q){
 }
 function mqById(id){var l=book().side; for(var i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null}
 function mqUses(q){var n=0, where=[]; book().plots.forEach(function(P){var seen={}; P.nodes.forEach(function(x){if(x.mq&&x.mqT===q.t&&!seen[x.mq]){seen[x.mq]=1; n++; if(where.indexOf(P.t)<0) where.push(P.t)}})}); return {n:n,where:where}}
-function stViewHtml(){var n=book().side.length, nd=(gm().docs||[]).length, V=[['plots','Сюжеты',''],['mq','Мини-квесты',MQ_IC,n],['docs','Грамоты',DOC_IC,nd],['time','Время',TM_PART[1][1]]];
+function stViewHtml(){var n=book().side.length, nd=(gm().docs||[]).length, V=[['plots','Сюжеты',''],['mq','Мини-квесты',MQ_IC,n],['docs','Записки',DOC_IC,nd],['time','Время',TM_PART[1][1]]];
  return '<div class="seg st-view four2" role="tablist" aria-label="Раздел истории">'+V.map(function(v){return '<label><input type="radio" name="stv" data-mq="view" value="'+v[0]+'"'+(stView===v[0]?' checked':'')+'><span>'+(v[2]?svg(v[2]):'')+v[1]+(v[3]?' · '+v[3]:'')+'</span></label>'}).join('')+'</div>'}
 function mqQ(q){return esc((q.t+' '+q.h+' '+q.steps.map(function(st){return st.t+' '+st.d+' '+st.att.map(attName).join(' ')}).join(' ')).toLowerCase())}
 function mqListHtml(){
@@ -6508,7 +6508,7 @@ function mqEditSheet(q){
  openSheet(h);
 }
 function mqAttPicker(q,i){
- var g=gm(), groups=[['npc','Знакомцы',g.wiki.filter(function(w){return w.type==='npc'})],['beast','Бестиарий',g.beasts],['gift','Заготовки даров',g.gifts],['pack','Заготовки боёв',g.packs],['loc','Места',g.locs],['doc','Грамоты',g.docs||[]],['pin','Места на карте',zmPickList()]];
+ var g=gm(), groups=[['npc','Знакомцы',g.wiki.filter(function(w){return w.type==='npc'})],['beast','Бестиарий',g.beasts],['gift','Заготовки даров',g.gifts],['pack','Заготовки боёв',g.packs],['loc','Места',g.locs],['doc','Записки',g.docs||[]],['pin','Места на карте',zmPickList()]];
  var h='<h2>Привязать к шагу '+(i+1)+'</h2><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input type="search" id="sa-q" placeholder="Искать" aria-label="Искать" autocomplete="off"></div><div class="stack" style="gap:12px" id="sa-list">';
  groups.forEach(function(gr){ if(!gr[2].length) return;
   h+='<div class="sa-grp"><p class="lbl" style="margin:0 0 6px">'+gr[1]+'</p><div class="list">'+gr[2].map(function(o){return '<button class="item sa-it" data-mq="attPick" data-i="'+i+'" data-k="'+gr[0]+'" data-id="'+esc(o.id)+'" data-q="'+esc(String(o.name||o.title||o.t||'').toLowerCase())+'"><span class="dar-ico" aria-hidden="true">'+svg(ST_K[gr[0]][1])+'</span><span class="item-name">'+esc(o.name||o.title||'Без названия')+'</span></button>'}).join('')+'</div></div>'});
@@ -6707,7 +6707,7 @@ document.addEventListener('click',function(e){
  if(a==='marks'){scr.marks=!scr.marks; scrPush(); gmRerender()}
  if(a==='fight') scrShowFight();
  if(a==='doc'&&el.dataset.id){if(!scrOpen()) return; scr.mode='doc'; scr.doc=el.dataset.id; scr.last=''; scrPush(true); var dsh=document.querySelector('.sheet .tm-sheet, .sheet #docPv'); if(!dsh) gmRerender(); toast('Грамота на экране игроков')}
- if(a==='qr'&&darQrLast){if(!scrOpen()) return; scr.mode='qr'; scr.qr=darQrLast; scr.last=''; scrPush(true); var bx=el.closest('.row-btns'); if(bx) bx.innerHTML=scrQrBtnHtml(); toast(darQrLast.doc?'QR-код грамоты на экране игроков':'QR-код дара на экране игроков')}
+ if(a==='qr'&&darQrLast){if(!scrOpen()) return; scr.mode='qr'; scr.qr=darQrLast; scr.last=''; scrPush(true); var bx=el.closest('.row-btns'); if(bx) bx.innerHTML=scrQrBtnHtml(); toast(darQrLast.doc?'QR-код Записки на экране игроков':'QR-код дара на экране игроков')}
  if(a==='hpAll'){scr.hpAll=!scr.hpAll; scrPush(); gmRerender()}
  if(a==='fs') scrFull();
 });
@@ -6758,15 +6758,15 @@ function sfFit(ol){
 window.addEventListener('resize',function(){if(SCREEN){var ol=document.querySelector('.sf-list'); if(ol) sfFit(ol)}});
 function scrDoc(d){
  scrPrev=null; var st=document.getElementById('scrStage'); st.style.removeProperty('--ar'); var x=docNorm(d.d);
- document.getElementById('scrName').textContent=x.k==='gramota'?(x.h||'Грамота'):DOC_K[x.k][0]; scrCap('Летопись Посланий');
+ document.getElementById('scrName').textContent=x.k==='gramota'?(x.h||'Записка'):DOC_K[x.k][0]; scrCap('Летопись Посланий');
  st.innerHTML='<div class="scr-doc">'+docHtml(x,'big')+'</div>';
 }
 function scrQr(d){
  scrPrev=null; var st=document.getElementById('scrStage'), q=null; st.style.removeProperty('--ar');
  var isDoc=!!d.doc; document.getElementById('scrName').textContent=String(d.title||'Дар героям').slice(0,120); scrCap(isDoc?'Летопись Посланий':'Летопись Даров');
  try{q=qrMake(String(d.text||''))}catch(e){q=null}
- st.innerHTML=q?'<div class="sq"><div class="sq-code">'+qrSvg(q)+'</div><div class="sq-side"><div class="sq-orn" aria-hidden="true"></div><h2>'+(isDoc?'Послание героям':'Мастер дарит героям')+'</h2><p class="sq-n">'+(isDoc?'грамота':(Number(d.n)||0)+' '+plural(Number(d.n)||0,'запись','записи','записей'))+'</p><ol class="sq-how">'+
-  (d.link?'<li>Наведите камеру телефона на код</li><li>Откроется летопись с даром</li>':'<li>Откройте своего героя</li><li>Значок подарка → «Сканировать QR»</li>')+(isDoc?'<li>Грамота ляжет в «Записи» → «Грамоты»</li>':'<li>Отметьте, что берёте</li>')+'</ol><div class="sq-orn" aria-hidden="true"></div></div></div>':'<div class="scr-idle"><p>QR-код не собрался</p></div>';
+ st.innerHTML=q?'<div class="sq"><div class="sq-code">'+qrSvg(q)+'</div><div class="sq-side"><div class="sq-orn" aria-hidden="true"></div><h2>'+(isDoc?'Послание героям':'Мастер дарит героям')+'</h2><p class="sq-n">'+(isDoc?'Записка':(Number(d.n)||0)+' '+plural(Number(d.n)||0,'запись','записи','записей'))+'</p><ol class="sq-how">'+
+  (d.link?'<li>Наведите камеру телефона на код</li><li>Откроется летопись с даром</li>':'<li>Откройте своего героя</li><li>Значок подарка → «Сканировать QR»</li>')+(isDoc?'<li>Грамота ляжет в «Записи» → «Записки»</li>':'<li>Отметьте, что берёте</li>')+'</ol><div class="sq-orn" aria-hidden="true"></div></div></div>':'<div class="scr-idle"><p>QR-код не собрался</p></div>';
 }
 function scrMapFit(){
  var st=document.getElementById('scrStage'), box=st&&st.querySelector('.scr-map'), g=box&&box.querySelector('.pmap'); if(!g) return;
@@ -6819,8 +6819,8 @@ var GUIDE=[
   '<h4>Заготовить</h4><ul><li>«История» → переключатель <b>Мини-квесты</b> → «Новый мини-квест».</li><li>Название, зацепка (когда предложить), шаги цепочки. У шага — название, описание и привязки, как у сцены. Шаги поднимаются стрелкой, убираются крестиком.</li><li>«Копия» — сделать вариант. Поиск над списком ищет по названию, зацепке, шагам и привязкам.</li></ul>'+
   '<h4>Вплести в сюжет</h4><ul><li>В игре: кнопка <b>«Мини-квест»</b> под «Свой путь». На графе: в панели выбранного узла.</li><li>Выберите мини-квест (есть поиск), выход — куда вернуть героев: в эту же сцену, в любую сцену сюжета или никуда, и подпись входа.</li><li>«Сразу перейти к первому шагу» — отмеченные герои переходят на шаг.</li><li>Шаги <b>копируются</b> в сюжет: правка копии не меняет запас, а мини-квест можно вплести снова.</li><li>На графе шаги в пунктирной зелёной рамке. Убрать целиком: любой шаг → «Изменить» → «Убрать весь мини-квест».</li></ul>'},
 
- {id:'gramoty',t:'Грамоты и послания',tab:'istoria',b:
-  '<ul><li>«История» → <b>Грамоты</b>. Три заготовки: <b>официальная грамота</b> (заголовок, от кого, кому, текст с буквицей, подпись, дата, красная или чёрная печать), <b>полусожжённая записка</b> (обугленные края; слова в {фигурных скобках} обуглятся и не прочтутся; три степени обгорания) и <b>записка на бересте</b> (процарапанные буквы, можно писать без пробелов, как в старину).</li><li>Предпросмотр меняется прямо при вводе. Поиск по тексту, подписи и адресату.</li><li><b>«На экран»</b> — крупно на экране игроков, под подписью «Летопись Посланий». <b>«В дар»</b> — грамота целиком ложится в общий дар. <b>«Игроку тайно»</b> — отдельный QR-код только с этой грамотой: покажите его одному игроку, он отсканирует «Принять дар» → «Сканировать QR». У героя грамота появится в «Записях» → «Грамоты» в том же виде — с буквицей, печатью, обугленными краями; прочесть её можно в любой момент. Кнопка «На экран игроков» выводит этот код крупно под подписью «Летопись Посланий» — если грамоту получают все.</li><li>Грамоту можно привязать к сцене истории и показать прямо из игры.</li></ul>'},
+ {id:'gramoty',t:'Записки и послания',tab:'istoria',b:
+  '<ul><li>«История» → <b>Записки</b>. Три заготовки: <b>официальная Записка</b> (заголовок, от кого, кому, текст с буквицей, подпись, дата, красная или чёрная печать), <b>полусожжённая записка</b> (обугленные края; слова в {фигурных скобках} обуглятся и не прочтутся; три степени обгорания) и <b>записка на бересте</b> (процарапанные буквы, можно писать без пробелов, как в старину).</li><li>Предпросмотр меняется прямо при вводе. Поиск по тексту, подписи и адресату.</li><li><b>«На экран»</b> — крупно на экране игроков, под подписью «Летопись Посланий». <b>«В дар»</b> — Записка целиком ложится в общий дар. <b>«Игроку тайно»</b> — отдельный QR-код только с этой грамотой: покажите его одному игроку, он отсканирует «Принять дар» → «Сканировать QR». У героя грамота появится в «Записях» → «Записки» в том же виде — с буквицей, печатью, обугленными краями; прочесть её можно в любой момент. Кнопка «На экран игроков» выводит этот код крупно под подписью «Летопись Посланий» — если грамоту получают все.</li><li>Грамоту можно привязать к сцене истории и показать прямо из игры.</li></ul>'},
  {id:'vremya',t:'Время, луна, погода и часы угроз',tab:'istoria',b:
   '<ul><li>«История» → <b>Время</b>. День похода, время суток (утро, день, вечер, ночь), день недели, число и месяц по календарю мастера, праздник или пост, фаза луны и погода.</li><li>Время идёт по часам: утро с 5:00, день с 11:00, вечер с 17:00, ночь с 22:00; новый день — с полуночи. «Дальше» переводит к началу следующего времени суток, «−1 ч» и «+1 ч» — на час, «+ день» — на сутки. Точное время — в «Начале похода» → «Который час». Луна считается сама; в полнолуние приложение напомнит. «По сезону» выберет погоду, подходящую месяцу.</li><li>«Начало похода» — с какого числа, месяца (и года, если он ведётся) и с какого дня недели начался поход.</li><li>Под погодой — <b>лист месяца</b>: стрелки листают месяцы, сегодняшний день обведён, праздники отмечены точкой, посты и прочие поры — чертой, полнолуние и новолуние — кружком, сроки часов — песочными часами. Нажмите на день — увидите, что в нём, и сможете «Перейти к этому дню» (часы «Со временем» прибавятся, сроки сработают).</li></ul><h4>Свой календарь</h4><ul><li>Кнопка <b>«Календарь …»</b> внизу панели времени. За основу можно взять «Старый счёт» (12 месяцев по 30 дней) или «Солнечный год» (365 дней) — заменяются только месяцы и неделя.</li><li><b>Месяцы</b>: название, форма «чего?» (сечня — для «5 сечня»), число дней, пора года (от неё зависит погода «По сезону»). Порядок меняется стрелкой, лишние убираются.</li><li><b>Неделя</b>: своё название (седмица) и дни со своими названиями — от 1 до 14 дней.</li><li><b>Луна</b>: длина цикла в днях и дата любого новолуния; 0 — луну не показывать.</li><li><b>Праздники и посты</b>: одним днём или с одного числа по другое (можно через новый год, как Святки). Вид: праздник, пост, поминовение или иное. Заметка — обычаи и что творит нечисть; мастер видит её в панели времени и в листе месяца.</li><li>Название года (например «лето») — тогда в «Начале похода» появится год, а на листе месяца — год рядом с месяцем.</li><li><b>Часы угроз</b> — шкалы на 4, 6, 8 или 12 делений: нажатие прибавляет деление, полная шкала «пробивает». «Со временем» — часы прибавляются сами при каждом новом времени суток. «На экране игроков» — видны столу.</li><li><b>Срок</b> часов — число, месяц и время суток, когда угроза свершится сама. Можно задать «через сколько дней». На карточке часов виден остаток: «через 3 дня», в день срока — часы. Когда время доходит до срока, шкала заполняется и пробивает.</li><li>В режиме «Вести игру» над карточкой — полоска времени с часами и кнопкой «Дальше».</li></ul><h4>Время сцен</h4><ul><li>В узле истории («Изменить») — <b>«Сколько длится сцена»</b>: 15 мин, 30 мин, 1 ч, 2 ч, 4 ч, полдня, сутки или своё число часов. На графе длительность видна в углу узла. У шагов мини-квеста — то же поле «Длится», при вплетении оно переносится в сцены.</li><li>На карточке сцены в игре — <b>«Займёт …»</b> и когда сцена кончится. Если герои справились лихо или провозились, поправьте одним касанием: «Лихо» (×½), «Как задумано», «Замешкались» (×1½), «Провозились» (×2), ±30 мин. <b>«Нет»</b> — сцена не тратит времени: удобно, когда ватага разделилась и одна часть играет, пока время второй стоит, — так их часы сходятся.</li><li>Когда герои выбирают путь «Что дальше», «Свой путь» или следующий сюжет, время само сдвигается на длительность покинутой сцены; часы «Со временем» прибавляются за каждое наступившее время суток. «К любому узлу» и «Играть отсюда» время не трогают.</li><li>На экране игроков в шапке видны день, время суток, число, луна, погода и открытые часы. Отключается в «Начале похода».</li></ul>'},
  {id:'zemli',t:'Земли: глобальная карта',tab:'mesta',b:
@@ -6922,7 +6922,7 @@ var DOC_IC='<path d="M6 3.5 H16.5 C18 3.5 19 4.5 19 6 V18 C19 19.6 17.9 20.5 16.
 var DOC_K={gramota:['Официальная грамота','Пергамент, буквица, подпись и печать'],burnt:['Полусожжённая записка','Обугленные края, часть слов не прочесть'],bark:['Записка на бересте','Процарапана писалом на берёзовой коре']};
 function docNorm(d){
  d=d&&typeof d==='object'?d:{}; var k=DOC_K[d.k]?d.k:'gramota';
- var o={id:typeof d.id==='string'?d.id:uid(),k:k,t:String(d.t||DOC_K[k][0]).slice(0,120),h:String(d.h==null?'Грамота':d.h).slice(0,80),from:String(d.from||'').slice(0,200),to:String(d.to||'').slice(0,200),
+ var o={id:typeof d.id==='string'?d.id:uid(),k:k,t:String(d.t||DOC_K[k][0]).slice(0,120),h:String(d.h==null?'Записка':d.h).slice(0,80),from:String(d.from||'').slice(0,200),to:String(d.to||'').slice(0,200),
   body:String(d.body||'').slice(0,4000),sign:String(d.sign||'').slice(0,120),date:String(d.date||'').slice(0,120),seal:['red','black','none'].indexOf(d.seal)>-1?d.seal:'red',
   burn:Math.max(1,Math.min(3,Math.round(Number(d.burn)||2))),cont:!!d.cont};
  if(d.example) o.example=true; return o;
@@ -6962,14 +6962,14 @@ function docHtml(d,cls){
  return '<div class="doc dk-bark'+cls+'"><div class="dbk-bark"><div class="dbk-text">'+docBody(tx.toUpperCase(),'bark')+(d.sign?'<p class="dbk-sign">'+esc(d.cont?d.sign.replace(/\s+/g,''):d.sign).toUpperCase()+'</p>':'')+'</div></div></div>';
 }
 function docQszFill(){document.querySelectorAll('[data-qsz]:not([data-done])').forEach(function(el){var d=docById(el.dataset.qsz); el.dataset.done='1'; if(!d) return; var en=darEntry({k:'doc',n:d.t,dc:d,ob:1}); if(!en) return;
- darEncode({title:'Грамота: '+d.t,list:[en]}).then(function(code){var text=darLinkable()?darLink(code):code, q=null; try{q=qrMake(text)}catch(e){q=null}
+ darEncode({title:'Записка: '+d.t,list:[en]}).then(function(code){var text=darLinkable()?darLink(code):code, q=null; try{q=qrMake(text)}catch(e){q=null}
   var over=!q||q.typeNumber>30, dense=!over&&q.typeNumber>20; el.className='doc-qsz'+(over?' over':dense?' dense':''); el.textContent='QR: '+Math.min(999,Math.round(text.length/QR_MAX*100))+'%'+(over?' — не влезает':dense?' — плотный':'')+(q&&!over?' · '+qrCells(q):''); el.title=text.length+' из '+QR_MAX+' знаков'})})}
 if(!SCREEN) new MutationObserver(function(){if(document.querySelector('[data-qsz]:not([data-done])')) docQszFill()}).observe(document.documentElement,{childList:true,subtree:true});
 function docQ(d){return srchQ(d.t,d.h,d.from,d.to,d.body,d.sign,DOC_K[d.k][0])}
 function docListHtml(){
  var L=gm().docs||[];
  var h='<p class="hint">Послания, которые герои найдут или получат: заполните заготовку, привяжите к сцене истории и покажите на экране игроков. Слова в {фигурных скобках} на полусожжённой записке обуглятся — их не прочесть.</p>';
- h+='<div class="doc-new">'+Object.keys(DOC_K).map(function(k){return '<button class="doc-tpl" data-doc="new" data-k="'+k+'"><span class="doc-tpl-pv" aria-hidden="true">'+docHtml(docNorm({id:'pv-'+k,k:k,body:k==='bark'?'Поклон от Любима':k==='burnt'?'Коней гнать через {лаз} в ночь':'Велено вам сыскать лихого человека',sign:k==='gramota'?'Дьяк':'' ,h:'Грамота',burn:2}),'mini')+'</span><b>'+DOC_K[k][0]+'</b><small>'+DOC_K[k][1]+'</small></button>'}).join('')+'</div>';
+ h+='<div class="doc-new">'+Object.keys(DOC_K).map(function(k){return '<button class="doc-tpl" data-doc="new" data-k="'+k+'"><span class="doc-tpl-pv" aria-hidden="true">'+docHtml(docNorm({id:'pv-'+k,k:k,body:k==='bark'?'Поклон от Любима':k==='burnt'?'Коней гнать через {лаз} в ночь':'Велено вам сыскать лихого человека',sign:k==='gramota'?'Дьяк':'' ,h:'Записка',burn:2}),'mini')+'</span><b>'+DOC_K[k][0]+'</b><small>'+DOC_K[k][1]+'</small></button>'}).join('')+'</div>';
  if(!L.length) return h+'<div class="empty">Грамот пока нет — выберите заготовку выше.</div>';
  h+=srchHtml('#doc-list','Искать грамоту: текст, подпись, кому')+'<div class="doc-list" id="doc-list">'+L.map(function(d){
   var on=scr.mode==='doc'&&scr.doc===d.id&&scrAlive();
@@ -6983,7 +6983,7 @@ function docEditSheet(d){
  var F=function(f,l,ph,ta){return '<div class="fld"><label for="dc-'+f+'">'+l+'</label>'+(ta?'<textarea class="inp" id="dc-'+f+'" data-dcf="'+f+'" rows="5" style="min-height:120px" placeholder="'+esc(ph)+'">'+esc(d[f])+'</textarea>':'<input class="inp" id="dc-'+f+'" data-dcf="'+f+'" value="'+esc(d[f])+'" placeholder="'+esc(ph)+'" autocomplete="off">')+'</div>'};
  var h='<h2>'+svg(DOC_IC)+' '+DOC_K[d.k][0]+'</h2><div class="doc-ed"><div class="doc-ed-pv" id="docPv">'+docHtml(d)+'</div><div class="stack" style="gap:12px">'+
   F('t','Название для мастера','Например: грамота дьяка');
- if(d.k==='gramota') h+=F('h','Заголовок','Грамота')+F('from','От кого','От дьяка Разбойного приказа…')+F('to','Кому','Подьячему Тихону…')+F('body','Текст','Велено вам…',1)+'<div class="fields">'+F('sign','Подпись','Дьяк Ферапонт')+F('date','Дата','Лета 7134, листопада в 7 день')+'</div>'+
+ if(d.k==='gramota') h+=F('h','Заголовок','Записка')+F('from','От кого','От дьяка Разбойного приказа…')+F('to','Кому','Подьячему Тихону…')+F('body','Текст','Велено вам…',1)+'<div class="fields">'+F('sign','Подпись','Дьяк Ферапонт')+F('date','Дата','Лета 7134, листопада в 7 день')+'</div>'+
   '<fieldset class="fld" style="border:0;padding:0;margin:0"><legend class="lbl" style="margin-bottom:6px">Печать</legend><div class="seg three">'+[['red','Красная'],['black','Чёрная'],['none','Без печати']].map(function(o){return '<label><input type="radio" name="dcseal" data-dcr="seal" value="'+o[0]+'"'+(d.seal===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div></fieldset>';
  if(d.k==='burnt') h+=F('body','Текст','Коней гнать через {лаз}…',1)+'<p class="hint" style="margin:-6px 0 0">Слова в {фигурных скобках} обуглятся.</p>'+F('sign','Подпись','З.')+
   '<fieldset class="fld" style="border:0;padding:0;margin:0"><legend class="lbl" style="margin-bottom:6px">Насколько обгорела</legend><div class="seg three">'+[[1,'Слегка'],[2,'Сильно'],[3,'Почти сгорела']].map(function(o){return '<label><input type="radio" name="dcburn" data-dcr="burn" value="'+o[0]+'"'+(d.burn===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div></fieldset>';
@@ -6995,7 +6995,7 @@ function docEditSheet(d){
 }
 var docMeterT=null;
 function docMeter(d){clearTimeout(docMeterT); docMeterT=setTimeout(function(){var en=darEntry({k:'doc',n:d.t,dc:d,ob:1}); if(!en) return;
- darEncode({title:'Грамота: '+d.t,list:[en]}).then(function(code){var el=document.getElementById('docMeter'); if(!el) return;
+ darEncode({title:'Записка: '+d.t,list:[en]}).then(function(code){var el=document.getElementById('docMeter'); if(!el) return;
   var text=darLinkable()?darLink(code):code, q=null; try{q=qrMake(text)}catch(e){q=null}
   var over=!q||q.typeNumber>30, dense=!over&&q.typeNumber>20, len=text.length, pct=Math.min(100,Math.round(len/QR_MAX*100));
   el.className='dar-meter'+(over?' over':dense?' dense':''); el.querySelector('i').style.width=pct+'%';
@@ -7010,8 +7010,8 @@ document.addEventListener('click',function(e){
   case 'edit': var de=docById(el.dataset.id); if(de) docEditSheet(de); break;
   case 'done': docEdit=null; closeSheet(); gmRerender(); break;
   case 'dup': var dd=docById(el.dataset.id); if(dd){var c=docNorm(JSON.parse(JSON.stringify(dd))); c.id=uid(); delete c.example; c.t=dd.t+' (копия)'; g.docs.splice(g.docs.indexOf(dd)+1,0,c); gmSave(); closeSheet(); gmRerender(); toast('Копия готова')} break;
-  case 'del': var snap=JSON.stringify(g.docs); g.docs=g.docs.filter(function(x){return x.id!==el.dataset.id}); gmSave(); closeSheet(); gmRerender(); toast('Грамота удалена'); break;
-  case 'qr': var dq=docById(el.dataset.id); if(dq){var eq=darEntry({k:'doc',n:dq.t,dc:dq,ob:1}); if(eq) darShowQR({title:'Грамота: '+dq.t,list:[eq]},true)} return;
+  case 'del': var snap=JSON.stringify(g.docs); g.docs=g.docs.filter(function(x){return x.id!==el.dataset.id}); gmSave(); closeSheet(); gmRerender(); toast('Записка удалена'); break;
+  case 'qr': var dq=docById(el.dataset.id); if(dq){var eq=darEntry({k:'doc',n:dq.t,dc:dq,ob:1}); if(eq) darShowQR({title:'Записка: '+dq.t,list:[eq]},true)} return;
   case 'gift': var dg=docById(el.dataset.id); if(dg){var en=darEntry({k:'doc',n:dg.t,dc:dg}); if(en){gift().list.push(en); gmSave(); darMeterUpdate&&darMeterUpdate(); toast('«'+dg.t+'» в даре · всего '+gift().list.length)}} break;
  }
 });
@@ -7158,11 +7158,11 @@ function scrTimeRender(tm){var el=document.getElementById('scrTime'); if(!el) re
 DAR_IC.doc=DOC_IC;
 var QR_ICS='<path d="M3.5 3.5 H10 V10 H3.5 Z M14 3.5 H20.5 V10 H14 Z M3.5 14 H10 V20.5 H3.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 h1.5 v1.5 H6 Z M16.5 6 h1.5 v1.5 h-1.5 Z M6 16.5 h1.5 v1.5 H6 Z M14 14 h2.5 v2.5 H14 Z M18 18 h2.5 v2.5 H18 Z M18 14 h2.5 v2 M14 18.5 h2.5 v2" fill="currentColor"/>';
 function gramSec(c){var L=c.gram||[]; if(!L.length) return '';
- return '<section class="sec">'+secHead('gram','Грамоты',L.length+' шт.')+'<p class="hint">Послания, что мастер передал вашему герою. Нажмите, чтобы прочесть.</p><div class="hg-list">'+L.slice().reverse().map(function(g){var d=docNorm(g.doc), dt=g.got?new Date(g.got):null;
+ return '<section class="sec">'+secHead('gram','Записки',L.length+' шт.')+'<p class="hint">Послания, что мастер передал вашему герою. Нажмите, чтобы прочесть.</p><div class="hg-list">'+L.slice().reverse().map(function(g){var d=docNorm(g.doc), dt=g.got?new Date(g.got):null;
   return '<article class="hg-card"><button class="hg-pv" data-gram="open" data-id="'+esc(g.id)+'" aria-label="Прочесть: '+esc(g.name)+'">'+docHtml(d,'mini')+'</button><div class="hg-m"><b>'+esc(g.name)+'</b><small>'+DOC_K[d.k][0]+(dt?' · получена '+dt.getDate()+'.'+('0'+(dt.getMonth()+1)).slice(-2):'')+'</small><div class="row-btns"><button class="btn sm pri" data-gram="open" data-id="'+esc(g.id)+'">Прочесть</button><button class="btn sm" data-gram="del" data-id="'+esc(g.id)+'">Выбросить</button></div></div></article>'}).join('')+'</div></div></section>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-gram]'); if(!el) return; var c=cur(); if(!c||!c.gram) return; var i=-1; c.gram.forEach(function(x,j){if(x.id===el.dataset.id) i=j}); if(i<0) return; var g=c.gram[i];
  if(el.dataset.gram==='open'){openSheet('<h2>'+esc(g.name)+'</h2><div class="hg-full">'+docHtml(docNorm(g.doc))+'</div><div class="row-btns" style="margin-top:14px"><button class="btn" data-act="closeSheet">Закрыть</button></div>'); return}
- if(el.dataset.gram==='del'){undo={type:'item',charId:c.id,list:'gram',idx:i,item:c.gram.splice(i,1)[0]}; persist(); rerenderMain(); toast('Грамота выброшена',true)}
+ if(el.dataset.gram==='del'){undo={type:'item',charId:c.id,list:'gram',idx:i,item:c.gram.splice(i,1)[0]}; persist(); rerenderMain(); toast('Записка выброшена',true)}
 });
 var tmStruck=[], tmQuiet=false;
 var HOL_K={prazd:['Праздник','#B07A00'],post:['Пост или пора','#7B3FA0'],pamyat:['Поминовение','#5E5A55'],inoe:['Иное','#2E6FA3']};
@@ -7363,7 +7363,7 @@ var LAND_K={
  logovo:['Логово, опасность','<path d="M12 3 L22 20 H2 Z M12 9.5 V14 M12 17 v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'],
  inoe:['Иное','<circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 21.5 C7 15.5 5 12.5 5 9.5 A7 7 0 0 1 19 9.5 C19 12.5 17 15.5 12 21.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>']
 };
-var ZM_ATT={loc:['Место (схема)',tabIc('mesta')],wiki:['Вики',NPC_IC],doc:['Грамота',DOC_IC]};
+var ZM_ATT={loc:['Место (схема)',tabIc('mesta')],wiki:['Вики',NPC_IC],doc:['Записка',DOC_IC]};
 var LAND_IMG={}, zmView='locs', zmCur=null, zmSel=null, zmTool='hand', zmKindF='', zmViews={}, zmCenterReq=null, pendingImgs=null;
 ST_K.pin=['Место на карте',ZM_IC];
 function zmS(v,n){return String(v==null?'':v).slice(0,n)}
@@ -7457,7 +7457,7 @@ function zmEditSheet(p){
   '<button class="btn sm" data-zm="attAdd" style="margin-top:8px">'+svg(IC.plus)+'Привязать</button></div>'+
   '<div class="row-btns"><button class="btn pri" data-zm="done">Готово</button><button class="btn danger" data-zm="del" data-id="'+esc(p.id)+'">Удалить метку</button></div></div>';
  openSheet(h)}
-function zmAttPicker(p){var g=gm(), groups=[['loc','Схемы мест',g.locs],['wiki','Вики и знакомцы',g.wiki],['doc','Грамоты',g.docs||[]]];
+function zmAttPicker(p){var g=gm(), groups=[['loc','Схемы мест',g.locs],['wiki','Вики и знакомцы',g.wiki],['doc','Записки',g.docs||[]]];
  var h='<h2>Привязать к месту</h2>'+srchHtml('#zma-list','Искать')+'<div id="zma-list">';
  groups.forEach(function(gr){if(!gr[2].length) return; h+='<div class="sa-grp"><p class="lbl" style="margin:0 0 6px">'+gr[1]+'</p><div class="stack" style="gap:6px">'+gr[2].map(function(o){var on=p.att.some(function(a){return a.k===gr[0]&&a.id===o.id});
    return '<button class="item sa-it'+(on?' on':'')+'" data-zm="attPick" data-k="'+gr[0]+'" data-id="'+esc(o.id)+'" data-q="'+srchQ(o.name||o.t||o.title||'')+'"><span class="dar-ico" aria-hidden="true">'+svg(ZM_ATT[gr[0]][1])+'</span><span class="item-name">'+esc(o.name||o.t||o.title||'Без названия')+(on?' ✓':'')+'</span></button>'}).join('')+'</div></div>'});
