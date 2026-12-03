@@ -3378,7 +3378,7 @@ document.addEventListener('pointerup',stopPaint); document.addEventListener('poi
 
 /* ---------- БЕСТИАРИЙ ---------- */
 function beastById(id){var l=gm().beasts;for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
-var BSIDE={vrag:['Враги','Враг','vrag'],svoi:['Союзники','Союзник','svoi'],inoe:['Пришлые','Пришлый','inoe']}, bestSide='';
+var BSIDE={vrag:['Враги','Враг','vrag'],svoi:['Союзники','Союзник','svoi'],inoe:['Пришлые','Пришлый','inoe'],znakom:['Знакомые','Знакомый','znakom']}, bestSide='';
 function bSideName(b){return (BSIDE[b&&b.side]||BSIDE.vrag)[1]}
 function gmBestiary(){
  var g=gm(), cnt=function(k){return g.beasts.filter(function(b){return (b.side||'vrag')===k}).length};
